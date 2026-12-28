@@ -94,6 +94,19 @@ body.zen.zen{padding:0}
 .mus.zen main{min-height:100dvh;display:flex;flex-direction:column;justify-content:center}.mus.zen .page.mp4{width:100%}
 @media(min-width:900px){.mus.mus main{padding-top:4px}.mus .page.mp4{width:100%}}
 @media(max-width:899px){.mus.mus:not(.peek) #top,.mus.mus:not(.peek) #focus,.mus.mus:not(.peek) #bar,.mus.mus:not(.peek) #showbar,.mus.mus.closed:not(.peek) #menu,.mus.mus .nav{display:none}.mus.zen #focus{display:block}.mus.mus{padding:0}}
+.page.mp4{--mp:#dfe2e5;--mg:#edeff0}.mus .mline{margin:0 auto;padding:0}
+.mus .mline .w,.mus .mline .w.playing,.mus .mline .w.group,.mus .mline .w:hover{background:none;border-radius:0;box-shadow:none;margin:0;padding:0}
+.mp4.wait{min-height:150vw;text-align:center;font:16px Kalpurush,sans-serif}
+#tophide,#topshow{display:none}
+@media(max-width:899px){
+header,#topJ,#rng,#iList,#iRead,#focus{display:none}
+#top{flex-wrap:nowrap;gap:4px;padding:6px 4px 6px 48px}#top select{max-width:92px;min-width:0;flex:1 1 60px}#top input#topP{width:3.4em}#pla{width:3.2em}
+#tophide{display:inline-block}#menu{top:6px;left:6px;font-size:0;padding:3px 10px}#menu::before{content:'☰';font-size:17px}
+.notop #top,.notop.closed #menu{display:none}.notop:not(.mus) #topshow{display:block;position:fixed;top:6px;right:8px;z-index:9;opacity:.8}
+.mus.mus.peek.notop #topshow{display:block;position:fixed;top:6px;right:8px;z-index:9}
+.zen #topshow{display:none}.stick{top:44px}}
+#floop{display:none;position:fixed;right:8px;bottom:68px;z-index:9;width:42px;height:42px;border-radius:50%;padding:0;opacity:.85;box-shadow:0 3px 10px #0004}#floop.on{background:var(--ac);color:var(--on);opacity:1}
+@media(max-width:899px){.notop #floop,.mus:not(.peek) #floop{display:block}.mus:not(.peek) #floop{bottom:12px}.zen #floop{display:none}}
 </style></head><body>
 <header><h1 id="title">হিফজ</h1></header>
 <button id="menu">☰ অপশন</button>
@@ -140,6 +153,7 @@ body.zen.zen{padding:0}
 </details>
 </aside>
 <nav id="top"><select id="topJ" aria-label="জুজ"></select><select id="topS" aria-label="সূরা"></select><input type="number" id="topP" min="1" max="604" inputmode="numeric" placeholder="পৃষ্ঠা" aria-label="পৃষ্ঠা নম্বর"><span id="rng"></span><button id="iList" class="ic on" aria-label="আয়াত বাই আয়াত" title="আয়াত বাই আয়াত"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button><button id="iRead" class="ic" aria-label="রিডিং মোড" title="রিডিং মোড"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1zm0 0v14"/></svg></button><input type="number" id="pla" min="1" placeholder="আয়াত" aria-label="কোন আয়াত থেকে (ঐচ্ছিক)"><button id="ploop" class="ic" aria-label="এই পৃষ্ঠার হিফজ লুপ" title="এই পৃষ্ঠার হিফজ লুপ">🔂&#xFE0E;</button><button id="qbtn" class="ic" aria-label="রিভিশন" title="রিভিশন"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 103-6.7L3 8M3 3v5h5M10 8.5v7l6-3.500z"/></svg></button></nav>
+<button id="floop" aria-label="এই পৃষ্ঠার গ্রুপ লুপ">🔂&#xFE0E;</button>
 <main id="main">লোড হচ্ছে…</main>
 <div class="pop" id="tip"></div><div class="pop" id="ap"><span></span> <button aria-label="চালান">▶&#xFE0E;</button></div>
 <div id="quick" hidden><div class="qh"><b>রিভিশন</b><small>পুরো তালিকা</small><select id="qr" aria-label="পুরোটা কতবার"><option value="1">১ বার</option><option value="3">৩ বার</option><option value="5">৫ বার</option><option value="0" selected>∞</option></select><button id="qx" aria-label="বন্ধ">✕</button></div><div id="qc"></div></div>
@@ -203,47 +217,60 @@ function render(flip){
   }
   showPage();mark(false);
 }
-async function mush(){document.body.classList.add('mus');const p=page,ps=pages();
-  const nav=`<div class="row nav"><button data-page="-1">আগের</button><b>${bn(p)}</b><button data-page="1">পরের</button></div>`;
-  $('main').innerHTML=nav+'<div class="page mp4">লোড হচ্ছে…</div>';showPage();
+let watch;const phone=()=>innerWidth<900;
+function mush(){document.body.classList.add('mus');watch?.disconnect();const many=phone();
+  const nav=`<div class="row nav"><button data-page="-1">আগের</button><b>${bn(page)}</b><button data-page="1">পরের</button></div>`;
+  $('main').innerHTML=(many?'':nav)+(many?pages():[page]).map(p=>`<div class="page mp4 wait" data-p="${p}">পৃষ্ঠা ${bn(p)} লোড হচ্ছে…</div>`).join('');showPage();
+  const boxes=[...document.querySelectorAll('.mp4')];
+  if(many&&window.IntersectionObserver){watch=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){watch.unobserve(e.target);sheet(e.target)}}),{rootMargin:'900px 0px'});boxes.forEach(b=>watch.observe(b));toPage(page,'auto')}
+  else boxes.forEach(sheet)}
+async function sheet(box){const p=+box.dataset.p;
   try{const d=pc[p]||(pc[p]=await json(`https://api.quran.com/api/v4/verses/by_page/${p}?words=true&word_fields=code_v2&per_page=50`));
-    const font=new FontFace(mk+'p'+p,`url(https://verses.quran.foundation/fonts/quran/hafs/${mk==='v2'?'v2':'v4/colrv1'}/woff2/p${p}.woff2)`);document.fonts.add(await font.load());
-    if(p!==page||!mushaf||mode!=='read')return;
+    const font=new FontFace('v2p'+p,`url(https://verses.quran.foundation/fonts/quran/hafs/v2/woff2/p${p}.woff2)`);document.fonts.add(await font.load());
+    if(!box.isConnected)return;
     const W=d.verses.flatMap(v=>{const [s,a]=v.verse_key.split(':').map(Number),n=V.findIndex(x=>x.s===s&&x.a===a)+1;return v.words.map(w=>({w,s,a,n}))});
     if(W.length!==ML[p-1].reduce((t,x)=>t+(x>0?x%1000:0),0))throw Error('layout');
     let k=0;const seen=new Set();
-    const lines=ML[p-1].map(x=>x<0?`<div class="sname">সূরা ${name(-x)}</div>`:!x?'<div class="bsm">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>':`<div class="mline${x>1000?' cen':''}" style="font-family:${mk}p${p}">${W.slice(k,k+=x%1000).map(({w,s,a,n})=>{
+    box.innerHTML=ML[p-1].map(x=>x<0?`<div class="sname">সূরা ${name(-x)}</div>`:!x?'<div class="bsm">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>':`<div class="mline" style="font-family:v2p${p}">${W.slice(k,k+=x%1000).map(({w,s,a,n})=>{
       const end=w.char_type_name==='end',z=hid&&(q=>q>=hid.x&&q<=hid.y)(hid.t==='p'?p:s),id=n&&!seen.has(n)?(seen.add(n),` id="v${n}"`):'';
       return `<span${id} class="w${end?' end':''}${z&&!end&&!hid.open.has(s+':'+a)?' hid':''}" data-vn="${n}" data-k="${s}:${a}"${end&&n?` data-n="${n}"`:''} data-m="">${w.code_v2}</span>`}).join('')}</div>`).join('');
-    document.querySelector('.mp4').innerHTML=lines;fit();
-    mark(false)}
-  catch(e){const b=document.querySelector('.mp4');if(b)b.textContent='মুসহাফ পৃষ্ঠা লোড হয়নি। ইন্টারনেট দেখুন, অথবা সেটিংস থেকে লেআউট বন্ধ করুন।'}}
+    box.classList.remove('wait');fit(box);mark(Q.length>0&&!!cur&&seen.has(cur))}
+  catch(e){box.textContent='মুসহাফ পৃষ্ঠা লোড হয়নি। ইন্টারনেট দেখুন।'}}
 // fill the screen width; on wide screens also keep all 15 lines in view
-function fit(){const b=document.querySelector('.mp4'),ls=b?[...b.querySelectorAll('.mline')]:[];if(!ls.length)return;
-  b.style.fontSize='30px';const W=ls[0].clientWidth,nat=Math.max(...ls.map(l=>[...l.children].reduce((t,c)=>t+c.getBoundingClientRect().width,0)));if(!W||!nat)return;
-  const wide=innerWidth>=900,H=innerHeight-(wide?b.getBoundingClientRect().top+scrollY:8)-(wide?66:8);let s=30*W/nat*.99;
+function fit(b){if(!(b instanceof Element))return document.querySelectorAll('.mp4').forEach(fit);const ls=b?[...b.querySelectorAll('.mline')]:[];if(!ls.length)return;
+  b.style.maxWidth='';b.style.fontSize='30px';ls.forEach(l=>{l.style.width='max-content';l.style.backgroundImage=''});
+  const cs=getComputedStyle(b),pad=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0),W=b.clientWidth-pad,nat=Math.max(...ls.map(l=>l.getBoundingClientRect().width));if(W<=0||!nat)return;
+  const wide=innerWidth>=900,H=innerHeight-(wide?120:8)-(wide?66:8);let s=30*W/nat*.97;
   if(wide)s=Math.max(18,Math.min(s,(H-20)/(15*1.65)));
-  b.style.fontSize=s+'px';b.style.maxWidth=wide?(s*nat/30+28)+'px':'';
-  b.style.setProperty('--lh',Math.min(2.1,Math.max(1.65,(H-20)/(15*s))))}
+  b.style.fontSize=s+'px';const width=Math.ceil(nat*s/30);ls.forEach(l=>l.style.width=width+'px');
+  b.style.maxWidth=wide?(width+pad+24)+'px':'';
+  b.style.setProperty('--lh',Math.min(2.1,Math.max(1.65,(H-20)/(15*s))));paint()}
+// one straight band per line behind the ayahs being recited
+function paint(){document.querySelectorAll('.mline').forEach(l=>{const r=l.getBoundingClientRect(),runs=[];
+  [...l.children].forEach(w=>{const c=w.classList.contains('playing')?'var(--mp)':w.classList.contains('group')?'var(--mg)':'';if(!c)return;
+    const q=w.getBoundingClientRect(),a=q.left-r.left,b=q.right-r.left,z=runs[runs.length-1];
+    if(z&&z.c===c&&z.last===w.previousElementSibling){z.a=Math.min(z.a,a);z.b=Math.max(z.b,b);z.last=w}else runs.push({c,a,b,last:w})});
+  l.style.backgroundImage=runs.map(z=>`linear-gradient(to right,transparent ${z.a}px,${z.c} ${z.a}px,${z.c} ${z.b}px,transparent ${z.b}px)`).join(',')})}
 addEventListener('resize',fit);
 function musClass(){const on=mushaf&&mode==='read';document.body.classList.toggle('mus',on);if(!on)document.body.classList.remove('peek')}
 function showPage(){musClass();const f=V.find(v=>v.page===page);if(f){if(!document.activeElement?.closest('#side')){$('sura').value=f.s;if(+$('hs').value!==f.s)fillH(f.s);document.querySelectorAll('.sn').forEach(e=>e.textContent=name(f.s))}$('rng').textContent=pageLabel(page).split('(')[1].slice(0,-1);if(document.activeElement!==$('topP'))$('topP').value=page;$('topS').value=f.s;$('topJ').value=PG[page-1][2]}document.querySelectorAll('.pg').forEach(e=>{if(e!==document.activeElement)e.value=page});$('pick').value=page}
 const toPage=(p,behavior='smooth')=>document.querySelector(`.page[data-p="${p}"]`)?.scrollIntoView({behavior,block:'start'});
 function goPage(p){if(!V.length)return;const ps=pages();p=Math.min(ps[ps.length-1],Math.max(ps[0],p||page));const changed=p!==page;page=p;
   if(mode==='list')$('v'+V.find(v=>v.page===p).n).scrollIntoView();
-  else if(flow&&!mushaf)toPage(p);else{render(changed);scrollTo(0,0)}
+  else if(mushaf?phone():flow)toPage(p);else{render(changed);scrollTo(0,0)}
   showPage()}
-addEventListener('scroll',()=>{if(mode==='list'){const el=document.elementFromPoint(document.body.clientWidth/2,130)?.closest('.verse'),v=el&&V[el.id.slice(1)-1];if(v&&v.page!==page){page=v.page;showPage()}return}if(!flow)return;let p;document.querySelectorAll('.page').forEach(e=>{if(e.getBoundingClientRect().top<innerHeight*.45)p=+e.dataset.p});
+addEventListener('scroll',()=>{if(mode==='list'){const el=document.elementFromPoint(document.body.clientWidth/2,130)?.closest('.verse'),v=el&&V[el.id.slice(1)-1];if(v&&v.page!==page){page=v.page;showPage()}return}if(!flow&&!(mushaf&&phone()))return;let p;document.querySelectorAll('.page').forEach(e=>{if(e.getBoundingClientRect().top<innerHeight*.45)p=+e.dataset.p});
   if(p&&p!==page){page=p;showPage();document.querySelectorAll('.stick select').forEach(e=>{e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')})}},{passive:true});
 function mark(scroll){
+  queueMicrotask(paint);
   queueMicrotask(sync);
   document.querySelectorAll('.playing,.group,.done').forEach(e=>e.classList.remove('playing','group','done'));
   document.querySelectorAll('.lc').forEach(e=>e.remove());
   hud();
   if(!cur)return;
-  if(scroll&&V[cur-1].page!==page){page=V[cur-1].page;if(mode==='read'&&(!flow||mushaf))render(true);else showPage()}
+  if(scroll&&V[cur-1].page!==page){page=V[cur-1].page;if(mode==='read'&&(mushaf?!phone():!flow))render(true);else showPage()}
   (Q[i]?.g||[]).forEach(n=>{if(n!==cur)$('v'+n)?.classList.add('group')});
-  const el=$('v'+cur);if(el)el.classList.add('playing');
+  const el=$('v'+cur);if(el)el.classList.add('playing');else if(scroll&&mushaf&&mode==='read'&&phone())toPage(page);
   if(mushaf&&mode==='read'){(Q[i]?.g||[]).forEach(n=>{if(n!==cur)document.querySelectorAll(`[data-vn="${n}"]`).forEach(e=>e.classList.add('group'))});document.querySelectorAll(`[data-vn="${cur}"]`).forEach(e=>e.classList.add('playing'))}
   decorate();
   if(el&&scroll){const f=document.body.classList.contains('fit');(f?el.closest('.page'):el).scrollIntoView({block:f?'start':'center',behavior:'smooth'})}
@@ -491,6 +518,9 @@ $('focus').addEventListener('click',()=>requestAnimationFrame(fit));$('menu').ad
 // loop settings are remembered and used by the page-loop button
 try{const o=JSON.parse(localStorage.getItem('loopSet'))||{};for(const id of ['s','p','link'])if([...$(id).options].some(x=>x.value===o[id]))$(id).value=o[id]}catch(e){}
 for(const id of ['s','p','link'])$(id).addEventListener('change',()=>{try{localStorage.setItem('loopSet',JSON.stringify({s:$('s').value,p:$('p').value,link:$('link').value}))}catch(e){}});
+// phone: the group loop stays reachable when the top line is hidden
+$('floop').onclick=e=>{e.stopPropagation();$('ploop').click()};
+new MutationObserver(()=>$('floop').classList.toggle('on',$('ploop').classList.contains('on'))).observe($('ploop'),{attributes:true});
 load('s2').then(()=>{if(location.hash==='#quick')quick()});
 </script><!-- FIT-PAGE start: পুরো অংশটা "end" পর্যন্ত মুছে দিলে ফিচারটা বাদ যাবে -->
 <style>#fitb{position:fixed;right:10px;bottom:64px;z-index:9;border-color:var(--ac);color:var(--ac)}#fitn{position:fixed;left:10px;bottom:64px;z-index:9;display:none;gap:6px}
