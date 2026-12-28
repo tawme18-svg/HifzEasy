@@ -1,5 +1,5 @@
 <!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>হিফজ</title>
-<link href="https://fonts.maateen.me/kalpurush/font.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Serif+Bengali&display=swap" rel="stylesheet">
+<link href="https://fonts.maateen.me/kalpurush/font.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Serif+Bengali&family=Tiro+Bangla&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:Uthmani;src:url(https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2)}
 :root{color-scheme:light;--bg:#f3f6f4;--card:#fff;--ink:#000;--soft:#41544e;--line:#d6e0db;--ac:#0b5d48;--on:#fff;--hi:#cfd4d7;--lo:#e4e7e9}
@@ -26,7 +26,9 @@ header{padding:56px 16px 6px;text-align:center}h1{margin:0;color:var(--ac);font-
 @media(min-width:900px){body:not(.closed){padding-left:300px}body:not(.closed) #bar{left:calc(50% + 150px)}}
 .tabs{display:flex;background:var(--lo);border-radius:30px;padding:4px}.tabs button{flex:1;border:0;background:none;border-radius:30px;padding:3px}.tabs .on{background:var(--card);color:var(--ac);font-weight:700;box-shadow:0 1px 5px #0003}
 .tab[hidden]{display:none}.tab select{max-width:100%}
-.taf{color:var(--ink);font-family:'Noto Serif Bengali',serif}
+.taf{color:var(--ink);font-family:'Tiro Bangla','Noto Serif Bengali',serif;background:var(--bg);border:0;border-left:4px solid var(--ac);border-radius:10px;padding:8px 12px;margin:8px 0;text-align:left}
+.fn{font-size:.85em;line-height:1.4;padding:0 6px;margin:0 2px;border-color:var(--ac);color:var(--ac);border-radius:8px}.fn.on{background:var(--ac);color:var(--on)}
+.fnx{display:block;margin:8px 0 0 auto;font:14px Kalpurush,sans-serif;color:var(--ac)}
 #tip{background:var(--ink);color:var(--bg);border:0;pointer-events:none}
 #ap{background:var(--ac);color:var(--on);border:0;border-radius:20px;padding:0 6px 0 10px;font-size:13px}#ap button{border:0;background:none;color:inherit;font-size:14px;padding:3px 6px}
 .page{margin:14px 0;scroll-margin-top:60px}.pn{text-align:center;font:14px Kalpurush,sans-serif;color:var(--ac)}
@@ -206,7 +208,25 @@ const arabic=v=>v.words.map(w=>{const z=hid&&(k=>k>=hid.x&&k<=hid.y)(hid.t==='p'
   if(w.char_type_name==='end')return `<span class="w end" data-n="${v.n}" data-k="${k}"${z?' role="button" tabindex="0"':''}>${esc(w.text_qpc_hafs)}</span>`;
   const m=w.translation?.text;return `<span class="w${c}" data-k="${k}" data-m="${esc(m)}">${esc(w.text_qpc_hafs)}${wbw&&m?`<small>${esc(m)}</small>`:''}</span>`}).join(' ');
 const head=v=>v.a===1?`<div class="sura ar">سورة ${bn(v.s)}<br><small style="font-family:Kalpurush">সূরা ${name(v.s)}</small>${v.s===2?'':'<br>بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ'}</div>`:'';
-const trans=v=>`<p class="tr">${esc(tafsir?v.bn:v.bn.replace(/\s*\[[0-9০-৯]+\]/g,''))}</p>${tafsir&&v.taf?`<div class="taf">${esc(v.taf)}</div>`:''}`;
+// tafsir on: every [n] is a button that opens only that note below the ayah
+const num=x=>+String(x).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+function notes(text){const t=String(text||''),all=[...t.matchAll(/\[\s*([0-9০-৯]+)\s*\]/g)],at={};
+  // a number at the start of a line wins over the same number quoted inside another note
+  const starts=m=>!t.slice(0,m.index).replace(/[ \t\r]+$/,'')||/\n[ \t\r]*$/.test(t.slice(0,m.index));
+  for(const m of all){const n=num(m[1]);if(!at[n]||(!starts(at[n])&&starts(m)))at[n]=m}
+  const cut=Object.values(at).sort((x,y)=>x.index-y.index);
+  return new Map(cut.map((m,k)=>[num(m[1]),t.slice(m.index,cut[k+1]?.index).trim()]))}
+const trans=v=>{if(!tafsir)return `<p class="tr">${esc(v.bn.replace(/\s*\[[0-9০-৯]+\]/g,''))}</p>`;
+  const N=notes(v.taf),used=new Set(),btn=(n,label)=>`<button type="button" class="fn" data-fn="${n}" aria-expanded="false">${label}</button>`;
+  let body=esc(v.bn).replace(/\[\s*([0-9০-৯]+)\s*\]/g,(m,d)=>{const n=num(d);if(!N.has(n))return m;used.add(n);return btn(n,m)});
+  const boxes=[...used].map(n=>[n,N.get(n)]);
+  // notes without a number in the translation stay reachable
+  const rest=used.size?[...N].filter(([n])=>!used.has(n)).map(x=>x[1]).join('\n'):String(v.taf||'').trim();
+  if(rest){body+=' '+btn('x','[তাফসীর]');boxes.push(['x',rest])}
+  return `<p class="tr">${body}</p>${boxes.map(([n,x])=>`<div class="taf" data-f="${n}" hidden>${esc(x)}<button type="button" class="fnx" data-x="${n}">✕ বন্ধ করুন</button></div>`).join('')}`};
+addEventListener('click',e=>{const b=e.target.closest?.('.fn,.fnx');if(!b)return;const card=b.closest('.verse'),n=b.dataset.fn??b.dataset.x,
+  box=card.querySelector(`.taf[data-f="${n}"]`);box.hidden=!box.hidden;
+  card.querySelectorAll(`.fn[data-fn="${n}"]`).forEach(x=>{x.classList.toggle('on',!box.hidden);x.setAttribute('aria-expanded',!box.hidden)})});
 function render(flip){
   if(!V.length)return;hide();
   if(mode==='list')$('main').innerHTML=V.map((v,k)=>`${v.page!==V[k-1]?.page?`<div class="pn">— পৃষ্ঠা ${bn(v.page)} —</div>`:''}${head(v)}<section class="verse" id="v${v.n}"><div class="row"><b>${bn(v.s)}:${bn(v.a)}</b><button data-play="${v.n}" aria-label="শুনুন">▶&#xFE0E;</button></div><div class="ar">${arabic(v)}</div>${trans(v)}</section>`).join('');
