@@ -98,6 +98,8 @@ body.zen.zen{padding:0}
 .page.mp4{--mp:#dfe2e5;--mg:#edeff0}.mus .mline{margin:0 auto;padding:0}
 .mus .mline .w,.mus .mline .w.playing,.mus .mline .w.group,.mus .mline .w:hover{background:none;border-radius:0;box-shadow:none;margin:0;padding:0}
 .mpn{font:700 13px/1.4 Kalpurush,sans-serif;text-align:center;direction:ltr;color:var(--mpnc,#0b5d48);margin-top:4px}
+@media(max-width:899px){.mus.mus main{padding:6px 7px}.mus .page.mp4{margin:0 auto 8px}}
+@media(min-width:900px){.mus.mus main{padding-left:8px;padding-right:8px}}
 .mp4.wait{min-height:150vw;text-align:center;font:16px Kalpurush,sans-serif}
 #tophide,#topshow{display:none}
 @media(max-width:899px){
@@ -238,11 +240,14 @@ async function sheet(box){const p=+box.dataset.p;
       return `<span${id} class="w${end?' end':''}${z&&!end&&!hid.open.has(s+':'+a)?' hid':''}" data-vn="${n}" data-k="${s}:${a}"${end&&n?` data-n="${n}"`:''} data-m="">${w.code_v2}</span>`}).join('')}</div>`).join('')+`<div class="mpn">${bn(p)}</div>`;
     box.classList.remove('wait');fit(box);mark(Q.length>0&&!!cur&&seen.has(cur))}
   catch(e){box.textContent='মুসহাফ পৃষ্ঠা লোড হয়নি। ইন্টারনেট দেখুন।'}}
+// 100svh stays the same while the phone's address bar slides in and out
+const probe=document.body.appendChild(document.createElement('div'));probe.style.cssText='position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
+const screenH=()=>innerWidth<900?probe.offsetHeight||innerHeight:innerHeight,fitKey=()=>document.documentElement.clientWidth+'x'+screenH();let lastFit=fitKey();
 // fill the screen width; on wide screens also keep all 15 lines in view
 function fit(b){if(!(b instanceof Element))return document.querySelectorAll('.mp4').forEach(fit);const ls=b?[...b.querySelectorAll('.mline')]:[];if(!ls.length)return;
   b.style.maxWidth='';b.style.fontSize='30px';ls.forEach(l=>{l.style.width='max-content';l.style.backgroundImage=''});
   const cs=getComputedStyle(b),pad=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0),W=b.clientWidth-pad,nat=Math.max(...ls.map(l=>l.getBoundingClientRect().width));if(W<=0||!nat)return;
-  const wide=innerWidth>=900,H=innerHeight-(wide?120:8)-(wide?88:30);let s=30*W/nat*.97;
+  const wide=innerWidth>=900,H=screenH()-(wide?120:8)-(wide?88:30);let s=30*W/nat*.97;
   if(wide)s=Math.max(18,Math.min(s,(H-20)/(15*1.65)));
   b.style.fontSize=s+'px';const width=Math.ceil(nat*s/30);ls.forEach(l=>l.style.width=width+'px');
   b.style.maxWidth=wide?(width+pad+24)+'px':'';
@@ -253,7 +258,7 @@ function paint(){document.querySelectorAll('.mline').forEach(l=>{const r=l.getBo
     const q=w.getBoundingClientRect(),a=q.left-r.left,b=q.right-r.left,z=runs[runs.length-1];
     if(z&&z.c===c&&z.last===w.previousElementSibling){z.a=Math.min(z.a,a);z.b=Math.max(z.b,b);z.last=w}else runs.push({c,a,b,last:w})});
   l.style.backgroundImage=runs.map(z=>`linear-gradient(to right,transparent ${z.a}px,${z.c} ${z.a}px,${z.c} ${z.b}px,transparent ${z.b}px)`).join(',')})}
-addEventListener('resize',fit);
+addEventListener('resize',()=>{const k=fitKey();if(k!==lastFit){lastFit=k;fit()}});
 function musClass(){const on=mushaf&&mode==='read';document.body.classList.toggle('mus',on);if(!on)document.body.classList.remove('peek')}
 function showPage(){musClass();const f=V.find(v=>v.page===page);if(f){if(!document.activeElement?.closest('#side')){$('sura').value=f.s;if(+$('hs').value!==f.s)fillH(f.s);document.querySelectorAll('.sn').forEach(e=>e.textContent=name(f.s))}$('rng').textContent=pageLabel(page).split('(')[1].slice(0,-1);if(document.activeElement!==$('topP'))$('topP').value=page;$('topS').value=f.s;$('topJ').value=PG[page-1][2]}document.querySelectorAll('.pg').forEach(e=>{if(e!==document.activeElement)e.value=page});$('pick').value=page}
 const toPage=(p,behavior='smooth')=>document.querySelector(`.page[data-p="${p}"]`)?.scrollIntoView({behavior,block:'start'});
@@ -558,7 +563,8 @@ main.addEventListener('scroll',()=>{if(!on)return;hide();const r=main.getBoundin
   if(el&&+el.dataset.p!==page){page=+el.dataset.p;showPage()}},{passive:true});
 new MutationObserver(watch).observe(main,{childList:true});
 new ResizeObserver(place).observe($('top'));
-new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(refit,120)}).observe(main);
+let fw=0,fh=0;
+new ResizeObserver(()=>{const w=main.clientWidth,h=main.clientHeight;if(w===fw&&Math.abs(h-fh)<150)return;fw=w;fh=h;clearTimeout(t);t=setTimeout(refit,120)}).observe(main);
 // remember the choice: switch it on again once the first surah has loaded
 let saved='';try{saved=localStorage.getItem('fitPage')}catch(e){}
 if(saved){const first=new MutationObserver(()=>{if(main.querySelector('.page,.verse')){first.disconnect();if(!on)setFit(true)}});first.observe(main,{childList:true})}})();
