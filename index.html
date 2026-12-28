@@ -73,8 +73,9 @@ body.zen{padding:0}.zen #focus{opacity:.35}#top{padding-right:52px}
 span.playing,span.group,span.done{border-radius:8px}
 .hudon .done,.hudon .verse.done{background:var(--done)}.hudon .group,.hudon .verse.group{background:var(--grp)}.hudon .playing,.hudon .verse.playing{background:var(--now)}
 .row .lc{margin-left:auto;font-size:13px;color:var(--ac);font-weight:700;white-space:nowrap}
-body.hudon .page{position:relative;padding-right:38px}
-.page>.lc{position:absolute;right:2px;width:34px;text-align:center;direction:ltr;font:700 11px/1.4 Kalpurush,sans-serif;background:var(--ac);color:var(--on);border-radius:8px;padding:2px 0;pointer-events:none}
+html,body{overflow-x:clip}
+body.hudon .page{position:relative}
+.page>.lc{position:absolute;right:0;width:19px;text-align:center;direction:ltr;font:700 9.5px/1.35 Kalpurush,sans-serif;background:var(--ac);color:var(--on);border-radius:6px;padding:2px 0;pointer-events:none}
 .ar span,.ar .w,.verse,.playing{text-decoration:none!important}
 .qh small{color:var(--soft)}.qh select{height:32px}.ql{display:grid;gap:6px;margin:4px 0}
 .qr{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:5px 6px 5px 0;line-height:1.3}
@@ -149,7 +150,7 @@ header,#topJ,#rng,#iList,#iRead,#focus{display:none}
 <div class="card"><label class="chk"><input type="checkbox" id="blur"> বাছাই করা অংশ ঝাপসা</label>
 <div class="ft"><label>ধরন<select id="bt"><option value="p">পৃষ্ঠা</option><option value="s">সূরা</option></select></label><span></span><label>থেকে<select id="bx" hidden></select><input type="number" id="px" min="1" max="604" inputmode="numeric"></label><label>পর্যন্ত<select id="by" hidden></select><input type="number" id="py" min="1" max="604" inputmode="numeric"></label></div><p class="hint">ঝাপসা আয়াত দেখতে তার শেষের আয়াত-চিহ্নে চাপ দিন</p><button id="rec" class="big">● রেকর্ড</button></div><div id="recs"></div></div>
 </details>
-<details name="acc"><summary>সেটিংস</summary><div class="row"><button id="wbw">ওয়ার্ড বাই ওয়ার্ড</button><button id="tafsir">তাফসীর: বন্ধ</button><button id="tipb" class="on">শব্দার্থ পপ-আপ: চালু</button><button id="mus">মাদানী মুসহাফ: বন্ধ</button><button id="flow" class="on">রিডিং: একটানা স্ক্রল</button></div><div class="row">আরবি <button data-f="as" data-d="-3">অ−</button><button data-f="as" data-d="3">অ+</button> বাংলা <button data-f="bs" data-d="-1">অ−</button><button data-f="bs" data-d="1">অ+</button></div>
+<details name="acc"><summary>সেটিংস</summary><div class="row"><button id="wbw">ওয়ার্ড বাই ওয়ার্ড</button><button id="tafsir">তাফসীর: বন্ধ</button><button id="tipb" class="on">শব্দার্থ পপ-আপ: চালু</button><button id="mus">মাদানী মুসহাফ: বন্ধ</button><button id="flow" class="on">রিডিং: একটানা স্ক্রল</button><button id="fitb">পুরো পৃষ্ঠা: বন্ধ</button></div><div class="row">আরবি <button data-f="as" data-d="-3">অ−</button><button data-f="as" data-d="3">অ+</button> বাংলা <button data-f="bs" data-d="-1">অ−</button><button data-f="bs" data-d="1">অ+</button></div>
 </details>
 </aside>
 <nav id="top"><select id="topJ" aria-label="জুজ"></select><select id="topS" aria-label="সূরা"></select><input type="number" id="topP" min="1" max="604" inputmode="numeric" placeholder="পৃষ্ঠা" aria-label="পৃষ্ঠা নম্বর"><span id="rng"></span><button id="iList" class="ic on" aria-label="আয়াত বাই আয়াত" title="আয়াত বাই আয়াত"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button><button id="iRead" class="ic" aria-label="রিডিং মোড" title="রিডিং মোড"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1zm0 0v14"/></svg></button><input type="number" id="pla" min="1" placeholder="আয়াত" aria-label="কোন আয়াত থেকে (ঐচ্ছিক)"><button id="ploop" class="ic" aria-label="এই পৃষ্ঠার হিফজ লুপ" title="এই পৃষ্ঠার হিফজ লুপ">🔂&#xFE0E;</button><button id="qbtn" class="ic" aria-label="রিভিশন" title="রিভিশন"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 103-6.7L3 8M3 3v5h5M10 8.5v7l6-3.500z"/></svg></button></nav>
@@ -289,7 +290,7 @@ function decorate(){if(mushaf&&mode==='read')return;const L=loopState();if(!L)re
   L.done.forEach(n=>{const e=$('v'+n);if(e&&n!==cur){e.classList.add('done');if(e.classList.contains('verse'))chip(e,'✓')}});
   if(L.end)return;
   const f=$('v'+L.st.g[0]);if(!f)return;const count=`${bn(L.it.t)}/${bn(L.st.n)}`;
-  chip(f,f.classList.contains('verse')?`${rangeName(L.st.g)} · ${count}`:`${rangeName(L.st.g).replace('আয়াত ','')}<br>${count}`)}
+  chip(f,f.classList.contains('verse')?`${rangeName(L.st.g)} · ${count}`:`${rangeName(L.st.g).replace('আয়াত ','').replace('–','<br>–')}<br>${count}`)}
 addEventListener('resize',()=>{if(Q.steps)mark(false)});
 function hud(){document.body.classList.toggle('hudon',!!loopState())}
 function jumpStep(k){if(!Q.steps?.[k])return;i=Q.steps[k].start;play()}
@@ -523,15 +524,15 @@ $('floop').onclick=e=>{e.stopPropagation();$('ploop').click()};
 new MutationObserver(()=>$('floop').classList.toggle('on',$('ploop').classList.contains('on'))).observe($('ploop'),{attributes:true});
 load('s2').then(()=>{if(location.hash==='#quick')quick()});
 </script><!-- FIT-PAGE start: পুরো অংশটা "end" পর্যন্ত মুছে দিলে ফিচারটা বাদ যাবে -->
-<style>#fitb{position:fixed;right:10px;bottom:64px;z-index:9;border-color:var(--ac);color:var(--ac)}#fitn{position:fixed;left:10px;bottom:64px;z-index:9;display:none;gap:6px}
-body.fit #fitn{display:flex}.zen #fitb,.zen #fitn{display:none}
-body.fit #main{position:fixed;inset:0 0 58px 0;max-width:none;margin:0;padding:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y proximity;z-index:8;background:var(--bg)}
+<style>#fitn{position:fixed;left:10px;bottom:64px;z-index:9;display:none;gap:6px}
+body.fit #fitn{display:flex}.zen #fitn{display:none}body.fit header{display:none}
+body.fit #main{position:fixed;inset:0 0 58px 0;max-width:none;margin:0;padding:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y proximity;z-index:5;background:var(--bg)}
 body.fit #main .page{height:100%;overflow:hidden;margin:0;padding:6px 44px;border-width:0 0 2px;border-radius:0;box-shadow:none;line-height:1.85;scroll-margin:0;scroll-snap-align:start;animation:none}
 body.fit #main .page.fitted{height:auto;min-height:100%}
 body.fit #main .page .pn,body.fit #main .page .sura{margin:2px 0;line-height:1.5}
 body.fit #main .verse,body.fit #main .nav{display:none}
-body.fit #fitb{bottom:auto;top:6px}</style>
-<button id="fitb">⤢ পুরো পৃষ্ঠা</button><div id="fitn"><button data-f="-1">‹ আগের</button><button data-f="1">পরের ›</button></div>
+@media(min-width:900px){body.fit:not(.closed) #main{left:320px}}</style>
+<div id="fitn"><button data-f="-1">‹ আগের</button><button data-f="1">পরের ›</button></div>
 <script>
 (()=>{let on=false,was,wasFlow,io,t;
 const main=$('main');
@@ -541,15 +542,25 @@ const watch=()=>{io?.disconnect();if(!on)return;
   io=new IntersectionObserver(es=>{let n=0;es.forEach(e=>{if(e.isIntersecting&&!e.target.classList.contains('fitted')){size(e.target);n++}});if(n)mark(false)},{root:main,rootMargin:'100% 0px'});
   main.querySelectorAll('.page').forEach(e=>io.observe(e))};
 const refit=()=>{if(!on)return;main.querySelectorAll('.page').forEach(e=>{e.classList.remove('fitted');e.style.fontSize=''});toPage(page,'auto');watch()};
-$('fitb').onclick=()=>{on=!on;$('fitb').textContent=on?'✕ বন্ধ':'⤢ পুরো পৃষ্ঠা';
-  if(on){was=mode;wasFlow=flow;flow=true;const p=page;document.body.classList.add('fit');if(mode!=='read')setMode('read');else render();page=p;toPage(p,'auto');showPage();document.fonts.ready.then(refit)}
-  else{const p=page;io?.disconnect();document.body.classList.remove('fit');flow=wasFlow;if(was!=='read')setMode(was);else render();page=p;goPage(p)}};
+const setFit=v=>{on=v;$('fitb').classList.toggle('on',on);$('fitb').textContent='পুরো পৃষ্ঠা: '+(on?'চালু':'বন্ধ');
+  try{localStorage.setItem('fitPage',on?'1':'')}catch(e){}
+  if(on){was=mode;wasFlow=flow;flow=true;const p=page;document.body.classList.add('fit');if(innerWidth<900)side(false);scrollTo(0,0);place();if(mode!=='read')setMode('read');else render();page=p;toPage(p,'auto');showPage();document.fonts.ready.then(refit)}
+  else{const p=page;io?.disconnect();document.body.classList.remove('fit');main.style.top='';flow=wasFlow;if(was!=='read')setMode(was);else render();page=p;goPage(p)}};
+// the page starts below the top bar, so the bar and the menu stay usable
+const place=()=>{if(on)main.style.top=Math.max(0,$('top').getBoundingClientRect().bottom)+'px'};
+$('fitb').onclick=()=>setFit(!on);
+// choosing the ayah-by-ayah view turns full page off
+for(const id of ['iList','mList'])$(id).addEventListener('click',()=>{if(on){was='list';setFit(false)}});
 $('fitn').onclick=e=>{const d=e.target.dataset.f;if(d)goPage(page+ +d)};
 main.addEventListener('scroll',()=>{if(!on)return;hide();const r=main.getBoundingClientRect(),mid=r.top+r.height/2;
   const el=[...main.querySelectorAll('.page')].find(e=>{const q=e.getBoundingClientRect();return q.top<=mid&&q.bottom>mid});
   if(el&&+el.dataset.p!==page){page=+el.dataset.p;showPage()}},{passive:true});
 new MutationObserver(watch).observe(main,{childList:true});
-addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(refit,120)})})();
+new ResizeObserver(place).observe($('top'));
+new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(refit,120)}).observe(main);
+// remember the choice: switch it on again once the first surah has loaded
+let saved='';try{saved=localStorage.getItem('fitPage')}catch(e){}
+if(saved){const first=new MutationObserver(()=>{if(main.querySelector('.page,.verse')){first.disconnect();if(!on)setFit(true)}});first.observe(main,{childList:true})}})();
 </script>
 <!-- FIT-PAGE end -->
 </body></html>
