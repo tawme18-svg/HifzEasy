@@ -252,7 +252,7 @@ function render(flip){
   else{
     const ps=pages(),opts=ps.map(p=>`<option value="${p}">${pageLabel(p)}</option>`).join('');
     const nav=top=>`<div class="row nav${top&&flow?' stick':''}"><button data-page="-1">আগের</button><select class="pg">${opts}</select><input type="number" class="pg" min="${ps[0]}" max="${ps[ps.length-1]}" aria-label="পৃষ্ঠা নম্বর"><button data-page="1">পরের</button></div>`;
-    const sheet=p=>{const l=V.filter(v=>v.page===p);return `<div class="page ar${flip?' fade':''}" data-p="${p}"><div class="pn">${bn(p)}</div>${l.map(v=>`${head(v)}<span id="v${v.n}">${arabic(v)}</span>`).join(' ')}</div>`+(tafsir&&(zk!=='o'||mkOn)?l.map(v=>`<div class="verse"><b>${bn(v.s)}:${bn(v.a)}</b>${trans(v)}</div>`).join(''):'')};
+    const sheet=p=>{const l=V.filter(v=>v.page===p);return `<div class="page ar${flip?' fade':''}" data-p="${p}"><div class="pn">${bn(p)}</div>${l.map(v=>`${head(v)}<span id="v${v.n}">${arabic(v)}</span>`).join(' ')}</div>`};
     $('main').innerHTML=(flow?ps:[page]).map(sheet).join('')+nav(false);
     showPage();
     if(flow&&page!==ps[0])toPage(page,'auto');
